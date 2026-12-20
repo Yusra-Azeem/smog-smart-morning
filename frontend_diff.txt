@@ -1,0 +1,284 @@
+diff --git a/web/index.html b/web/index.html
+index 95c4627..bbb8cc7 100644
+--- a/web/index.html
++++ b/web/index.html
+@@ -4,95 +4,230 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Smog-Smart Morning</title>
++<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+ <style>
+-  :root{
+-    --bg:#eceae4; --ink:#22262b; --muted:#5d646c; --card:#f8f7f3; --line:#c9c5ba;
+-    --fresh:#2f6b4f; --stale:#a5471f; --stale-bg:#f6e3d8; --accent:#2b4a63;
+-  }
++  :root{--bg:#f1f5f4;--ink:#17262c;--muted:#607078;--card:#fff;--line:#d8e1df;--fresh:#16845b;--stale:#c75b24;--stale-bg:#fff0e6;--accent:#176b61;--navy:#15333c}
+   *{box-sizing:border-box}
+-  body{margin:0;background:var(--bg);color:var(--ink);
+-    font:17px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+-  main{max-width:560px;margin:0 auto;padding:24px 16px 48px}
+-  h1{font-size:1.7rem;line-height:1.2;margin:0 0 6px}
+-  .sub{color:var(--muted);margin:0 0 22px}
+-  label{display:block;font-weight:600;margin:14px 0 6px}
+-  select,button{font:inherit;width:100%;padding:12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+-  .seg{display:flex;gap:8px}
+-  .seg button{flex:1;cursor:pointer}
+-  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+-  #go{margin-top:18px;background:var(--ink);color:#fff;border-color:var(--ink);cursor:pointer;font-weight:600}
++  body{margin:0;background:radial-gradient(ellipse at 85% 0,#dceee8 0,transparent 36%),var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
++  main{max-width:920px;margin:0 auto;padding:32px 20px 56px}
++  .hero{position:relative;overflow:hidden;padding:30px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#15333c,#176b61 75%,#27826d);box-shadow:0 16px 38px #15333c24}
++  .eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.75rem;font-weight:700;color:#b9e5d4;margin:0 0 10px}
++  h1{font-size:clamp(2rem,5vw,3rem);line-height:1.08;letter-spacing:-.04em;margin:0 0 10px}
++  .sub{color:#d5e9e3;margin:0;max-width:540px}
++  .panel{margin-top:20px;padding:22px;border:1px solid var(--line);border-radius:16px;background:#ffffffd9;box-shadow:0 6px 20px #15333c0b}
++  h2{font-size:1.3rem;letter-spacing:-.02em;margin:0 0 4px}
++  .section-copy{color:var(--muted);margin:0 0 14px}
++  label{display:block;font-weight:650;margin:14px 0 6px}
++  button{font:inherit;padding:12px 15px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
++  .places{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
++  .places label{display:flex;align-items:center;gap:10px;font-weight:550;margin:0;padding:12px;background:#fff;border:1px solid var(--line);border-radius:11px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
++  .places label:hover{border-color:#7eaaa0;transform:translateY(-1px)}
++  .places input{flex:0 0 auto;width:18px;height:18px;accent-color:var(--accent)}
++  .places label:has(input:checked){background:#edf7f2;border-color:#65a38f;color:#14594e}
++  .seg{display:flex;gap:8px;padding:4px;border:1px solid var(--line);background:#f4f7f6;border-radius:12px}.seg button{flex:1;cursor:pointer;border-color:transparent;background:transparent;font-weight:600}
++  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff;box-shadow:0 2px 5px #15333c22}
++  #go{width:100%;margin-top:16px;background:var(--accent);color:#fff;border-color:var(--accent);cursor:pointer;font-weight:700;box-shadow:0 5px 12px #176b6124}
++  #go:hover{background:#10574f}
+   :focus-visible{outline:3px solid #e0a31a;outline-offset:2px}
+-  #reason{margin:22px 0 12px;padding:12px 14px;border-left:4px solid var(--accent);background:var(--card)}
+-  .st{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:10px}
++  #reason{margin:18px 0 12px;padding:13px 16px;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;background:#eaf4f1}
++  .st{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:10px;box-shadow:0 4px 12px #15333c08}
+   .st.stale{background:var(--stale-bg);border-color:var(--stale)}
+-  .st h2{font-size:1.05rem;margin:0 0 4px}
+-  .pm{font-size:1.6rem;font-weight:700}
+-  .meta{color:var(--muted);font-size:.95rem}
+-  .age{font-weight:600;color:var(--fresh)}
+-  .stale .age{color:var(--stale)}
++  .st h2{font-size:1.05rem;margin:0 0 4px}.pm{font-size:1.6rem;font-weight:750;letter-spacing:-.04em}
++  .meta{color:var(--muted);font-size:.95rem}.age{font-weight:600;color:var(--fresh)}.stale .age{color:var(--stale)}
+   .best{font-size:.85rem;color:var(--fresh);font-weight:600}
+-  .note{margin-top:24px;font-size:.9rem;color:var(--muted)}
++  #compare-summary{margin:16px 0 12px;padding:13px 16px;background:#eaf4f1;border:1px solid #d3e8df;border-left:4px solid var(--fresh);border-radius:10px}
++  .compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
++  .compare-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;box-shadow:0 4px 12px #15333c08}
++  .compare-card.stale{background:var(--stale-bg);border-color:var(--stale)}
++  .compare-card h3{font-size:1rem;margin:0 0 8px}.note{margin-top:20px;font-size:.9rem;color:var(--muted);text-align:center}
++  .confidence{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:750;margin:0 0 8px}
++  .confidence.high{background:#dff3e8;color:#176b45}.confidence.medium{background:#fff2ce;color:#805b00}.confidence.low{background:#ffe5d8;color:#a7471c}
++  .confidence-reason{font-size:.9rem;color:var(--muted);margin:5px 0 10px}
++  .source-label{display:inline-flex;padding:4px 10px;border-radius:999px;background:#e7f2ef;color:#176b61;font-size:.78rem;font-weight:750;letter-spacing:.02em}
++  #map{height:300px;margin:14px 0;border:1px solid var(--line);border-radius:12px;z-index:0;box-shadow:0 4px 12px #15333c0d}
++  .setup-hint{margin:14px 0 0;padding:11px 13px;border-radius:9px;background:#fff8e8;color:#745621;font-size:.9rem}
++  @media(max-width:560px){main{padding:16px 12px 36px}.hero{padding:24px 20px;border-radius:17px}.panel{padding:16px;border-radius:13px}.seg{flex-direction:column}.places{grid-template-columns:1fr}}
+ </style>
+ </head>
+ <body>
+ <main>
+-  <h1>Smog-Smart Morning</h1>
+-  <p class="sub">Which Delhi air-quality station can you trust before you step out?</p>
++  <header class="hero">
++    <p class="eyebrow">Delhi · Plan your practice</p>
++    <h1>Smog-Smart Morning</h1>
++    <p class="sub">Check nearby air-quality stations before you head out to train.</p>
++  </header>
+ 
+-  <label for="area">Where are you?</label>
+-  <select id="area">
+-    <option value="28.5921,77.0460">Dwarka</option>
+-    <option value="28.7041,77.1025">Rohini</option>
+-    <option value="28.5245,77.2066">Saket</option>
+-    <option value="28.6304,77.2773">Laxmi Nagar</option>
+-    <option value="28.6900,77.2100">North Campus</option>
+-  </select>
++  <section class="panel" aria-labelledby="choose-title">
++  <h2 id="choose-title">Choose your place</h2>
++  <p class="section-copy">Pick one place for a quick check, or two or three to compare.</p>
++  <div class="places" id="places"></div>
+ 
+   <label id="ml">Prefer</label>
+   <div class="seg" role="group" aria-labelledby="ml">
+     <button type="button" data-mode="freshest" aria-pressed="true">Freshest data</button>
+     <button type="button" data-mode="closest" aria-pressed="false">Closest station</button>
+   </div>
+-
+-  <button id="go" type="button">Check air near me</button>
+-
++  <button id="go" type="button">Check air near selected place</button>
++  <p class="setup-hint">If readings show an error, set <strong>LAMBDA_URL</strong> in this file to the complete deployed Lambda Function URL.</p>
+   <div id="out" aria-live="polite"></div>
++  </section>
++
++  <section class="panel" aria-labelledby="compare-title">
++    <h2 id="compare-title">Compare places</h2>
++    <p class="section-copy">Compare recent readings and see station locations on the map.</p>
++    <div id="compare-summary" aria-live="polite">Select 2 or 3 places to compare current readings.</div>
++    <div id="map" aria-label="Map of selected places and air-quality stations"></div>
++    <div id="comparison" class="compare-grid"></div>
++  </section>
+ 
+   <p class="note">Sample readings for the demo. Informational only, not medical advice.
+   Higher PM2.5 means more pollution: consider limiting time outdoors.</p>
+ </main>
+ 
++<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+ <script>
+   // Paste your Lambda Function URL here (no trailing slash)
+-  const LAMBDA_URL = "PASTE_YOUR_FUNCTION_URL_HERE";
++  const LAMBDA_URL = "https://cn3yplrf22sbo2nvgjnzqi6g5q0dzpta.lambda-url.ap-south-1.on.aws/"
++  const places = [
++    {name:"Indira Gandhi Delhi Technical University for Women",lat:28.66562081457675,lon:77.23134493128357},
++    {name:"Dwarka",lat:28.5921,lon:77.0460},
++    {name:"Rohini",lat:28.7041,lon:77.1025},
++    {name:"Saket",lat:28.5245,lon:77.2066},
++    {name:"Laxmi Nagar",lat:28.6304,lon:77.2773},
++    {name:"North Campus",lat:28.6900,lon:77.2100}
++  ];
++  const placeList = document.getElementById("places");
++  placeList.innerHTML = places.map((p,i) => `<label><input type="checkbox" name="compare-place" value="${i}">${p.name}</label>`).join("");
+ 
+   let mode = "freshest";
+   document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+     mode = b.dataset.mode;
+     document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+   });
+-
+   const out = document.getElementById("out");
++  const summary = document.getElementById("compare-summary");
+   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
++  const map = createMap();
++  const mapMarkers = L.featureGroup().addTo(map);
++  const urlFor = p => `${LAMBDA_URL}?lat=${p.lat}&lon=${p.lon}&mode=${mode}`;
++  const stationCard = (s, placeName, index) => `<div class="st ${s.stale?"stale":""}">
++    <h2>${esc(placeName)} — ${esc(s.name)} ${index===0?'<span class="best">Best source</span>':""}</h2>
++    <div><span class="pm">${esc(s.pm25)}</span> PM2.5 µg/m³</div>
++    <div class="meta">${esc(s.distance_km)} km away · <span class="age">updated ${esc(s.age_hours)} h ago${s.stale?" (old data)":""}</span></div>
++  </div>`;
++  const sourceLabel = source => `<span class="source-label">${source === "live" ? "Live data" : "Sample data"}</span>`;
++  const fetchPlace = async p => {
++    if (LAMBDA_URL === "PASTE_YOUR_FUNCTION_URL_HERE") {
++      throw new Error("Add your deployed Lambda Function URL in index.html first.");
++    }
++    const r = await fetch(urlFor(p));
++    if (!r.ok) throw new Error(`Lambda returned ${r.status}. Check that LAMBDA_URL is the complete Function URL.`);
++    return {place:p,data:await r.json()};
++  };
++
++  function createMap() {
++    const mapView = L.map("map");
++    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
++      attribution: "&copy; OpenStreetMap contributors", maxZoom: 19
++    }).addTo(mapView);
++    return mapView;
++  }
++
++  function renderComparisonCards(results) {
++    return results.map(({place,data}) => {
++      const station = data.stations[0];
++      return `<article class="compare-card ${station.stale?"stale":""}">
++        <h3>${esc(place.name)}</h3><strong>Best station: ${esc(station.name)}</strong>
++        <p>${sourceLabel(data.source)}</p>
++        ${renderConfidenceBadge(station)}
++        <p class="confidence-reason">${esc(station.confidence_reason)}</p>
++        <div><span class="pm">${esc(station.pm25)}</span> PM2.5 µg/m³</div>
++        <div class="meta">${esc(station.distance_km)} km away · <span class="age">updated ${esc(station.age_hours)} h ago${station.stale?" (old data)":""}</span></div>
++      </article>`;
++    }).join("");
++  }
++
++  function renderConfidenceBadge(station) {
++    const level = station.confidence.toLowerCase();
++    return `<span class="confidence ${level}">${esc(station.confidence)} confidence</span>`;
++  }
++
++  // Rank confidence first, then lower PM2.5.
++  function renderRecommendation(results) {
++    const options = results.map(({place,data}) => ({place,station:data.stations[0]}));
++    if (options.every(option => option.station.confidence === "Low")) {
++      return "No place has recent nearby data. Check again later.";
++    }
++    const rank = {High:3,Medium:2,Low:1};
++    options.sort((a,b) => rank[b.station.confidence]-rank[a.station.confidence] || a.station.pm25-b.station.pm25);
++    const best = options[0];
++    const stale = options.filter(option => option !== best && option.station.stale);
++    const caveat = stale.length
++      ? ` ${stale.map(option => `${option.place.name} data is ${option.station.age_hours} h old`).join("; ")}, so we can't tell.`
++      : "";
++    return `Best option right now: ${best.place.name} (${best.station.confidence} confidence, PM2.5 ${best.station.pm25}).${caveat}`;
++  }
++
++  function addPlaceMarker(place) {
++    L.marker([place.lat,place.lon])
++      .bindPopup(`<strong>${esc(place.name)}</strong><br>Selected place`)
++      .addTo(mapMarkers);
++  }
++
++  function addStationMarker(station) {
++    const color = station.stale ? "#a5471f" : "#2f6b4f";
++    L.circleMarker([station.lat,station.lon], {radius:8,color,fillColor:color,fillOpacity:.9})
++      .bindPopup(`<strong>${esc(station.name)}</strong><br>PM2.5: ${esc(station.pm25)} µg/m³<br>updated ${esc(station.age_hours)} h ago`)
++      .addTo(mapMarkers);
++  }
++
++  function renderComparisonMap(results) {
++    mapMarkers.clearLayers();
++    results.forEach(({place,data}) => {
++      addPlaceMarker(place);
++      data.stations.forEach(addStationMarker);
++    });
++    map.fitBounds(mapMarkers.getBounds().pad(0.12));
++  }
+ 
+   document.getElementById("go").onclick = async () => {
+-    const [lat, lon] = document.getElementById("area").value.split(",");
++    const selected = document.querySelector('input[name="compare-place"]:checked');
++    const p = places[Number(selected?.value ?? 0)];
+     out.innerHTML = "<p>Checking stations…</p>";
+     try {
+-      const r = await fetch(`${LAMBDA_URL}?lat=${lat}&lon=${lon}&mode=${mode}`);
+-      if (!r.ok) throw new Error("Server returned " + r.status);
+-      const d = await r.json();
+-      out.innerHTML = `<div id="reason">${esc(d.reason)}</div>` + d.stations.map((s, i) => `
+-        <div class="st ${s.stale ? "stale" : ""}">
+-          <h2>${esc(s.name)} ${i === 0 ? '<span class="best">Best source</span>' : ""}</h2>
+-          <div><span class="pm">${esc(s.pm25)}</span> PM2.5 µg/m³</div>
+-          <div class="meta">${esc(s.distance_km)} km away ·
+-            <span class="age">updated ${esc(s.age_hours)} h ago${s.stale ? " (old data)" : ""}</span></div>
+-        </div>`).join("");
++      const {data} = await fetchPlace(p);
++      out.innerHTML = `${sourceLabel(data.source)}<div id="reason">${esc(data.reason)}</div>` + data.stations.map((s,i)=>stationCard(s,p.name,i)).join("");
+     } catch (e) {
+       out.innerHTML = `<p>Could not load readings. Check the Lambda URL and try again. (${esc(e.message)})</p>`;
+     }
+   };
++
++  placeList.addEventListener("change", async e => {
++    if (e.target.name !== "compare-place") return;
++    const selected = [...placeList.querySelectorAll('input[name="compare-place"]:checked')];
++    if (selected.length > 3) {
++      e.target.checked = false;
++      summary.textContent = "Choose 2 or 3 places to compare; remove one before adding another.";
++      document.getElementById("comparison").innerHTML = "";
++      return;
++    }
++    if (selected.length < 2) {
++      summary.textContent = "Choose one more place to compare.";
++      document.getElementById("comparison").innerHTML = "";
++      return;
++    }
++    summary.textContent = "Loading recent readings…";
++    const comparison = document.getElementById("comparison");
++    comparison.innerHTML = "";
++    try {
++      const results = await Promise.all(selected.map(input => fetchPlace(places[Number(input.value)])));
++      summary.textContent = renderRecommendation(results);
++      comparison.innerHTML = renderComparisonCards(results);
++      renderComparisonMap(results);
++    } catch (e) {
++      summary.textContent = `Could not compare places. Check the Lambda URL and try again. (${e.message})`;
++    }
++  });
+ </script>
+ </body>
+ </html>
