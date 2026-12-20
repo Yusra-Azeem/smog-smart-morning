@@ -1,0 +1,12 @@
+[
+  {"name": "Anand Vihar",     "lat": 28.6469, "lon": 77.3158, "pm25": 312, "minutes_ago": 20},
+  {"name": "RK Puram",        "lat": 28.5633, "lon": 77.1869, "pm25": 241, "minutes_ago": 360},
+  {"name": "Dwarka Sector 8", "lat": 28.5710, "lon": 77.0719, "pm25": 268, "minutes_ago": 35},
+  {"name": "Rohini",          "lat": 28.7324, "lon": 77.1170, "pm25": 289, "minutes_ago": 480},
+  {"name": "Punjabi Bagh",    "lat": 28.6742, "lon": 77.1310, "pm25": 275, "minutes_ago": 15},
+  {"name": "ITO",             "lat": 28.6286, "lon": 77.2410, "pm25": 298, "minutes_ago": 240},
+  {"name": "Mandir Marg",     "lat": 28.6373, "lon": 77.2005, "pm25": 255, "minutes_ago": 50},
+  {"name": "Lodhi Road",      "lat": 28.5918, "lon": 77.2273, "pm25": 233, "minutes_ago": 700},
+  {"name": "Okhla Phase 2",   "lat": 28.5308, "lon": 77.2710, "pm25": 301, "minutes_ago": 25},
+  {"name": "Jahangirpuri",    "lat": 28.7328, "lon": 77.1706, "pm25": 322, "minutes_ago": 90}
+]
